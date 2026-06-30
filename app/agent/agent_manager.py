@@ -5,12 +5,13 @@ from typing import Dict, Any, Optional, List
 from typing_extensions import NotRequired
 from loguru import logger
 from openai import AsyncOpenAI
-from app.agent.employee_agent import create_employee_info_agent
+from app.agent.fsi_coach_agent import create_fsi_coach_agent
 from agents import (
     Runner,set_default_openai_client, set_default_openai_api, set_tracing_disabled
 )
 
 from app.config.settings import settings
+from app.db import learner_repository as repo
 from app.service.message_context import MessageContext
 
 class AgentManager:
@@ -46,14 +47,15 @@ class AgentManager:
     async def cleanup(self):
         """清理资源"""
         try:
-            # 停止所有 MCP 服务器
-            for server in self.agent.mcp_servers:
+            # 停止所有 MCP 服务器（FSI Coach 无 MCP，列表为空时安全跳过）
+            for server in getattr(self.agent, "mcp_servers", None) or []:
                 try:
                     await server.cleanup()
                     logger.info(f"MCP 服务器 {server.name} 已清理")
                 except Exception as e:
                     logger.error(f"清理 MCP 服务器 {server.name} 失败: {str(e)}")
-            self.agent.mcp_servers = []
+            if self.agent is not None:
+                self.agent.mcp_servers = []
             self.agent = None
             self.client = None
         except Exception as e:
@@ -67,10 +69,17 @@ class AgentManager:
         try:
             logger.info(f"收到消息: {context.content}")
 
-            self.agent = await create_employee_info_agent()
+            # 确保学习者档案存在（dynamic_instructions 会读取它）
+            repo.get_or_create_learner(context.user_id, context.user_name)
+
+            self.agent = create_fsi_coach_agent()
             result = await Runner.run(self.agent, context.content, context=context)
-            
+
             logger.info(f"\n\nFinal response:\n{result.final_output}")
+
+            # 记录本轮交互
+            repo.log_turn(context.user_id, context.content, str(result.final_output))
+
             return result
         except Exception as e:
             logger.error(f"处理消息失败: {str(e)}", exc_info=True)

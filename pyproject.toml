@@ -1,0 +1,20 @@
+[project]
+name = "dingtalk-agent-sdk"
+version = "0.1.0"
+description = "支持集成各种 MCP-Server 快速开发钉钉 AI 助理"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "loguru>=0.7.2",
+    "alibabacloud-dingtalk>=2.0.0",
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.0.0",
+    "dingtalk-stream>=0.22.1",
+    # OpenAI Agents
+    "openai-agents>=0.0.15",
+]
+
+[tool.uv]
+package = false

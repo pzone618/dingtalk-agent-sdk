@@ -21,5 +21,13 @@ class Settings:
     LLM_API_BASE_URL = os.getenv("LLM_API_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
     LLM_API_MODEL = os.getenv("LLM_API_MODEL", "qwen-plus")
 
+    # FSI Coach configuration
+    # 学习进度数据库（默认本地 SQLite，存放于 data/ 目录）
+    DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///data/fsi_coach.db")
+    # 默认目标语言：留空时由 Coach 引导用户选择
+    FSI_DEFAULT_TARGET_LANGUAGE = os.getenv("FSI_DEFAULT_TARGET_LANGUAGE", "")
+    # 用于讲解/翻译的母语
+    FSI_NATIVE_LANGUAGE = os.getenv("FSI_NATIVE_LANGUAGE", "中文")
+
 
 settings = Settings()

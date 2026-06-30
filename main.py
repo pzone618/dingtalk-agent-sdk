@@ -10,6 +10,7 @@ from loguru import logger
 
 # Application specific imports
 
+from app.db.database import init_db
 from app.dingtalk.stream_client import DingTalkStreamManager
 
 stream_manager = DingTalkStreamManager() 
@@ -66,6 +67,8 @@ async def main():
     """Main function to run the DingTalk message processor"""
     # Configure logging
     configure_logging()
+    # 初始化数据库（建表，幂等）
+    init_db()
     # 启动钉钉流客户端
     start_stream_client()
 

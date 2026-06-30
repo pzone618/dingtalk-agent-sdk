@@ -24,6 +24,7 @@ wheels/
 venv/
 env/
 ENV/
+.venv/
 
 # IDE
 .idea/
@@ -39,9 +40,18 @@ ENV/
 *.log
 logs/
 
-# Database
+# Database / runtime data
 *.db
 *.sqlite3
+data/
+
+# uv
+.python-version
+
+# Tooling / local config
+# .mcp.json 含本地凭据（如 context7 api-key），不入库
+.mcp.json
+.claude/
 
 # OS
 .DS_Store
